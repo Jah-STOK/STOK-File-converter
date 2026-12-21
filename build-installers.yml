@@ -1,0 +1,40 @@
+name: Build STOK File Converter
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build Windows application
+        shell: pwsh
+        run: ./build_windows.ps1
+      - name: Zip Windows application
+        shell: pwsh
+        run: Compress-Archive -Path 'dist/STOK-File-Converter' -DestinationPath 'STOK-File-Converter-Windows.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STOK-File-Converter-Windows
+          path: STOK-File-Converter-Windows.zip
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Cairo runtime
+        run: brew install cairo pango gdk-pixbuf libffi
+      - name: Build Mac application
+        run: sh build_mac.sh
+      - name: Zip Mac application
+        run: ditto -c -k --sequesterRsrc --keepParent 'dist/STOK-File-Converter.app' 'STOK-File-Converter-Mac.zip'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: STOK-File-Converter-Mac
+          path: STOK-File-Converter-Mac.zip

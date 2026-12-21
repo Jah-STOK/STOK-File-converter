@@ -1,0 +1,5 @@
+Pillow>=10,<13
+pillow-heif>=0.18,<2
+PyMuPDF>=1.24,<2
+CairoSVG>=2.7,<3
+pyinstaller>=6,<7
